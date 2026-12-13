@@ -44,9 +44,3 @@ com/example/catatan_kuliah/
 2. `MataKuliah` (`id`, `dosenId`, `kodeMatkul`, `namaMatkul`, `sks`) — terhubung ke `Dosen.id`
 3. `Tugas` (`id`, `mataKuliahId`, `judul`, `deskripsi`, `deadline`, `prioritas`, `isSelesai`) — terhubung ke `MataKuliah.id`
 4. `SubTugas` (`id`, `tugasId`, `namaLangkah`, `isSelesai`) — terhubung ke `Tugas.id`
-
-## Cara Menjalankan
-
-1. Buka folder project ini di Android Studio.
-2. Tunggu proses Gradle sync selesai.
-3. Jalankan aplikasi di emulator atau perangkat Android (minimal Android 7.0 / API 24).
