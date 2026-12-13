@@ -1,24 +1,25 @@
 # Catatan Tugas Kuliah
 
-Aplikasi Android untuk mengelola **Dosen**, **Mata Kuliah**, **Tugas**, dan **SubTugas (Langkah Pengerjaan)** menggunakan **Kotlin**, **Jetpack Compose (Material 3)**, arsitektur **MVI (Model-View-Intent / Unidirectional Data Flow)**, serta **Repository Pattern** dengan penyimpanan in-memory (`mutableListOf`).
+Aplikasi Android sederhana untuk mencatat tugas kuliah beserta mata kuliah, dosen pengampu, dan daftar langkah pengerjaan (subtugas). Dibuat menggunakan Kotlin dan Jetpack Compose (Material 3) dengan pola MVI dan Repository Pattern.
 
-## Fitur Utama
+Data disimpan di memory (`mutableListOf`) di dalam `KuliahRepository` dan sudah diisi data awal agar langsung bisa dicoba saat aplikasi dijalankan.
 
-- **Dashboard Ringkasan**: Menampilkan statistik **Total Tugas**, **Belum Selesai**, dan **Selesai** secara real-time.
-- **Navigasi 3 Tab + FAB Adaptif**:
-  - **Tab Tugas**: Menampilkan daftar tugas beserta Mata Kuliah & Dosen pengampu (hasil relasi), deadline, badge prioritas (`Rendah`, `Sedang`, `Tinggi`), checkbox status selesai, tombol hapus, serta daftar **SubTugas** lengkap dengan progress bar (`x/y langkah selesai`), checkbox langkah, tombol hapus subtugas, dan input tambah langkah baru.
-  - **Tab Mata Kuliah**: Menampilkan kode mata kuliah, jumlah SKS, dosen pengampu (hasil relasi), jumlah tugas terkait, serta form tambah mata kuliah dengan pilihan dosen.
-  - **Tab Dosen**: Menampilkan informasi dosen (nama, email, no HP, jumlah mata kuliah yang diampu) serta form tambah dosen.
-- **Validasi Input**: Memvalidasi field wajib, format email, rentang SKS (1–6), dan pilihan relasi Mata Kuliah / Dosen sebelum menyimpan data.
-- **Integritas Relasi & Cascade Delete**:
-  - Menghapus `Tugas` otomatis menghapus seluruh `SubTugas` yang terkait.
-  - Menghapus `MataKuliah` otomatis menghapus seluruh `Tugas` dan `SubTugas` yang terkait.
-  - Menghapus `Dosen` dicegah selama dosen masih mengampu minimal satu `MataKuliah` agar relasi tidak rusak, disertai pesan peringatan di UI.
+## Fitur
+
+- Ringkasan di bagian atas untuk melihat jumlah total tugas, tugas belum selesai, dan tugas selesai.
+- Tiga tab utama: Tugas, Mata Kuliah, dan Dosen, dengan tombol tambah sesuai tab yang sedang dibuka.
+- Tambah, hapus, dan tandai selesai pada tugas maupun subtugas.
+- Progress pengerjaan subtugas pada setiap kartu tugas.
+- Validasi sederhana pada form sebelum data disimpan.
+- Penanganan relasi saat hapus data:
+  - Hapus tugas ikut menghapus subtugasnya.
+  - Hapus mata kuliah ikut menghapus tugas dan subtugas di bawahnya.
+  - Hapus dosen ditahan jika dosen tersebut masih dipakai di mata kuliah.
 
 ## Struktur Folder
 
-```text
-app/src/main/java/com/example/catatan_kuliah/
+```
+com/example/catatan_kuliah/
 ├── MainActivity.kt
 ├── data/
 │   ├── Dosen.kt
@@ -37,21 +38,15 @@ app/src/main/java/com/example/catatan_kuliah/
         └── Type.kt
 ```
 
-## Skema Relasi 4 Tabel (In-Memory)
+## Relasi Data (4 Tabel)
 
-```text
-Dosen (1) ────────< MataKuliah (N) ────────< Tugas (N) ────────< SubTugas (N)
-```
+1. `Dosen` (`id`, `nama`, `email`, `noHp`)
+2. `MataKuliah` (`id`, `dosenId`, `kodeMatkul`, `namaMatkul`, `sks`) — terhubung ke `Dosen.id`
+3. `Tugas` (`id`, `mataKuliahId`, `judul`, `deskripsi`, `deadline`, `prioritas`, `isSelesai`) — terhubung ke `MataKuliah.id`
+4. `SubTugas` (`id`, `tugasId`, `namaLangkah`, `isSelesai`) — terhubung ke `Tugas.id`
 
-| Tabel | Primary Key | Foreign Key | Field Lainnya |
-| :--- | :--- | :--- | :--- |
-| **`Dosen`** | `id: Long` | - | `nama`, `email`, `noHp` |
-| **`MataKuliah`** | `id: Long` | `dosenId -> Dosen.id` | `kodeMatkul`, `namaMatkul`, `sks` |
-| **`Tugas`** | `id: Long` | `mataKuliahId -> MataKuliah.id` | `judul`, `deskripsi`, `deadline`, `prioritas`, `isSelesai` |
-| **`SubTugas`** | `id: Long` | `tugasId -> Tugas.id` | `namaLangkah`, `isSelesai` |
+## Cara Menjalankan
 
-## Alur Arsitektur MVI
-
-1. **Intent (`KuliahEvent`)**: Setiap interaksi pengguna di `KuliahScreen` (ganti tab, isi form, simpan, hapus, centang selesai) dikirim sebagai `KuliahEvent` ke `KuliahViewModel.onEvent(...)`.
-2. **Model / Business Logic (`KuliahViewModel` + `KuliahRepository`)**: `KuliahViewModel` memvalidasi input, memperbarui data di `KuliahRepository`, lalu memuat ulang keempat list data beserta peta relasi dan statistik dashboard ke `StateFlow<KuliahUiState>`.
-3. **View (`KuliahScreen`)**: Mengamati `uiState` lewat `collectAsState()` dan merender ulang tampilan secara reaktif tanpa menyimpan logika bisnis di Composable.
+1. Buka folder project ini di Android Studio.
+2. Tunggu proses Gradle sync selesai.
+3. Jalankan aplikasi di emulator atau perangkat Android (minimal Android 7.0 / API 24).
